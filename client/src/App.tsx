@@ -21,6 +21,7 @@ import Settings from "@/pages/Settings";
 import PriceTracker from "@/pages/PriceTracker";
 import RegretTracker from "@/pages/RegretTracker";
 import Goals from "@/pages/Goals";
+import Analytics from "@/pages/Analytics";
 
 function AuthRoutes() {
   return (
@@ -42,6 +43,7 @@ function AppRoutes() {
       <Route path="/price-tracker" component={PriceTracker} />
       <Route path="/regret-tracker" component={RegretTracker} />
       <Route path="/goals" component={Goals} />
+      <Route path="/analytics" component={Analytics} />
       <Route path="/chat" component={Chat} />
       <Route path="/settings" component={Settings} />
       <Route path="/" component={Dashboard} />

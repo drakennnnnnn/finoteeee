@@ -8,6 +8,8 @@ import {
   priceTrackers,
   regretTrackers,
   financialGoals,
+  financialScore,
+  budgetSuggestions,
   type User, 
   type InsertUser,
   type Transaction,
@@ -25,7 +27,11 @@ import {
   type RegretTracker,
   type InsertRegretTracker,
   type FinancialGoal,
-  type InsertFinancialGoal
+  type InsertFinancialGoal,
+  type FinancialScore,
+  type InsertFinancialScore,
+  type BudgetSuggestion,
+  type InsertBudgetSuggestion
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc } from "drizzle-orm";
@@ -80,6 +86,15 @@ export interface IStorage {
   createFinancialGoal(goal: InsertFinancialGoal): Promise<FinancialGoal>;
   updateFinancialGoal(id: string, userId: string, data: Partial<InsertFinancialGoal>): Promise<FinancialGoal | undefined>;
   deleteFinancialGoal(id: string, userId: string): Promise<void>;
+  
+  // Financial Score
+  getFinancialScore(userId: string): Promise<FinancialScore | undefined>;
+  upsertFinancialScore(score: InsertFinancialScore): Promise<FinancialScore>;
+  
+  // Budget Suggestions
+  getBudgetSuggestions(userId: string): Promise<BudgetSuggestion[]>;
+  createBudgetSuggestion(suggestion: InsertBudgetSuggestion): Promise<BudgetSuggestion>;
+  acceptBudgetSuggestion(id: string, userId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -253,6 +268,41 @@ export class DatabaseStorage implements IStorage {
 
   async deleteFinancialGoal(id: string, userId: string): Promise<void> {
     await db.delete(financialGoals).where(and(eq(financialGoals.id, id), eq(financialGoals.userId, userId)));
+  }
+
+  // Financial Score
+  async getFinancialScore(userId: string): Promise<FinancialScore | undefined> {
+    const [score] = await db.select().from(financialScore).where(eq(financialScore.userId, userId));
+    return score || undefined;
+  }
+
+  async upsertFinancialScore(score: InsertFinancialScore): Promise<FinancialScore> {
+    const existing = await this.getFinancialScore(score.userId);
+    if (existing) {
+      const [updated] = await db.update(financialScore)
+        .set(score)
+        .where(eq(financialScore.userId, score.userId))
+        .returning();
+      return updated;
+    }
+    const [created] = await db.insert(financialScore).values(score).returning();
+    return created;
+  }
+
+  // Budget Suggestions
+  async getBudgetSuggestions(userId: string): Promise<BudgetSuggestion[]> {
+    return db.select().from(budgetSuggestions).where(eq(budgetSuggestions.userId, userId)).orderBy(desc(budgetSuggestions.createdAt));
+  }
+
+  async createBudgetSuggestion(suggestion: InsertBudgetSuggestion): Promise<BudgetSuggestion> {
+    const [created] = await db.insert(budgetSuggestions).values(suggestion).returning();
+    return created;
+  }
+
+  async acceptBudgetSuggestion(id: string, userId: string): Promise<void> {
+    await db.update(budgetSuggestions)
+      .set({ isAccepted: true })
+      .where(and(eq(budgetSuggestions.id, id), eq(budgetSuggestions.userId, userId)));
   }
 }
 

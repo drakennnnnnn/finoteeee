@@ -392,5 +392,103 @@ export async function registerRoutes(
     }
   });
 
+  // ===== FINANCIAL SCORE & BUDGET SUGGESTIONS =====
+  app.get("/api/financial-score", async (req: AuthRequest, res) => {
+    try {
+      const transactions = await storage.getTransactions(req.user!.dbUserId);
+      const subscriptions = await storage.getSubscriptions(req.user!.dbUserId);
+      const budgets = await storage.getBudgets(req.user!.dbUserId);
+      
+      const totalIncome = transactions.filter(t => t.type === "income").reduce((sum, t) => sum + parseFloat(t.amount), 0);
+      const totalExpenses = transactions.filter(t => t.type === "expense").reduce((sum, t) => sum + parseFloat(t.amount), 0);
+      const savingsRate = totalIncome > 0 ? ((totalIncome - totalExpenses) / totalIncome * 100) : 0;
+      
+      // Calculate spending consistency (lower variance = higher score)
+      const monthlyExpenses = Array.from({ length: 12 }, (_, i) => {
+        const date = new Date();
+        date.setMonth(date.getMonth() - i);
+        return transactions
+          .filter(t => {
+            const tDate = new Date(t.date);
+            return t.type === "expense" && tDate.getMonth() === date.getMonth() && tDate.getFullYear() === date.getFullYear();
+          })
+          .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+      }).filter(e => e > 0);
+      
+      const avgMonthlyExpense = monthlyExpenses.length > 0 ? monthlyExpenses.reduce((a, b) => a + b) / monthlyExpenses.length : 0;
+      const variance = monthlyExpenses.length > 0 ? monthlyExpenses.reduce((sum, e) => sum + Math.pow(e - avgMonthlyExpense, 2), 0) / monthlyExpenses.length : 0;
+      const stdDev = Math.sqrt(variance);
+      const spendingConsistency = Math.max(0, Math.min(100, 100 - (stdDev / avgMonthlyExpense * 100)));
+      
+      // Budget adherence
+      const budgetAdherence = budgets.length > 0 ? 75 : 50;
+      
+      // Subscription health (lower is better)
+      const monthlySubscriptionCost = subscriptions.filter(s => s.isActive).reduce((sum, s) => sum + parseFloat(s.amount), 0);
+      const subscriptionHealth = Math.max(0, Math.min(100, 100 - (monthlySubscriptionCost / totalIncome * 100)));
+      
+      // Calculate Wealth DNA Score
+      const wealthDnaScore = Math.round((
+        savingsRate * 0.4 + 
+        Math.min(spendingConsistency, 100) * 0.3 + 
+        budgetAdherence * 0.15 + 
+        subscriptionHealth * 0.15
+      ));
+      
+      const score = await storage.upsertFinancialScore({
+        userId: req.user!.dbUserId,
+        wealthDnaScore,
+        savingsRate: parseFloat(savingsRate.toFixed(2)),
+        spendingConsistency: Math.round(spendingConsistency),
+        budgetAdherence,
+        subscriptionHealth: Math.round(subscriptionHealth),
+      });
+      
+      res.json(score);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/budget-suggestions", async (req: AuthRequest, res) => {
+    try {
+      const transactions = await storage.getTransactions(req.user!.dbUserId);
+      const suggestions = await storage.getBudgetSuggestions(req.user!.dbUserId);
+      
+      // Calculate average spending per category
+      const categoryAverages: { [key: string]: number[] } = {};
+      transactions.filter(t => t.type === "expense").forEach(t => {
+        if (!categoryAverages[t.category]) categoryAverages[t.category] = [];
+        categoryAverages[t.category].push(parseFloat(t.amount));
+      });
+      
+      // Generate suggestions for categories without accepted budget
+      const acceptedCategories = suggestions.filter(s => s.isAccepted).map(s => s.category);
+      
+      for (const [category, amounts] of Object.entries(categoryAverages)) {
+        if (!acceptedCategories.includes(category) && amounts.length > 0) {
+          const avgAmount = amounts.reduce((a, b) => a + b) / amounts.length;
+          const suggestedAmount = avgAmount * 0.85; // Suggest 15% reduction
+          
+          const existing = suggestions.find(s => s.category === category && !s.isAccepted);
+          if (!existing) {
+            await storage.createBudgetSuggestion({
+              userId: req.user!.dbUserId,
+              category,
+              suggestedAmount: parseFloat(suggestedAmount.toFixed(2)),
+              basedOnAverageSpending: parseFloat(avgAmount.toFixed(2)),
+              reasoning: `Based on your average spending of $${avgAmount.toFixed(2)} in this category, we suggest $${suggestedAmount.toFixed(2)} to help you save 15%.`,
+            });
+          }
+        }
+      }
+      
+      const updatedSuggestions = await storage.getBudgetSuggestions(req.user!.dbUserId);
+      res.json(updatedSuggestions);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   return httpServer;
 }

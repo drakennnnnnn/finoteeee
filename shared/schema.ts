@@ -102,6 +102,29 @@ export const financialGoals = pgTable("financial_goals", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const financialScore = pgTable("financial_score", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().unique().references(() => users.id, { onDelete: "cascade" }),
+  wealthDnaScore: integer("wealth_dna_score").notNull().default(50), // 0-100
+  savingsRate: decimal("savings_rate", { precision: 5, scale: 2 }).notNull().default("0"), // percentage
+  spendingConsistency: integer("spending_consistency").notNull().default(50), // 0-100
+  budgetAdherence: integer("budget_adherence").notNull().default(50), // 0-100
+  subscriptionHealth: integer("subscription_health").notNull().default(50), // 0-100 (lower cost = higher score)
+  lastCalculated: timestamp("last_calculated").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const budgetSuggestions = pgTable("budget_suggestions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  category: text("category").notNull(),
+  suggestedAmount: decimal("suggested_amount", { precision: 10, scale: 2 }).notNull(),
+  reasoning: text("reasoning").notNull(),
+  basedOnAverageSpending: decimal("based_on_average_spending", { precision: 10, scale: 2 }).notNull(),
+  isAccepted: boolean("is_accepted").default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -149,6 +172,17 @@ export const insertFinancialGoalSchema = createInsertSchema(financialGoals).omit
   createdAt: true,
 });
 
+export const insertFinancialScoreSchema = createInsertSchema(financialScore).omit({
+  id: true,
+  lastCalculated: true,
+  updatedAt: true,
+});
+
+export const insertBudgetSuggestionSchema = createInsertSchema(budgetSuggestions).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -168,3 +202,7 @@ export type InsertRegretTracker = z.infer<typeof insertRegretTrackerSchema>;
 export type RegretTracker = typeof regretTrackers.$inferSelect;
 export type InsertFinancialGoal = z.infer<typeof insertFinancialGoalSchema>;
 export type FinancialGoal = typeof financialGoals.$inferSelect;
+export type InsertFinancialScore = z.infer<typeof insertFinancialScoreSchema>;
+export type FinancialScore = typeof financialScore.$inferSelect;
+export type InsertBudgetSuggestion = z.infer<typeof insertBudgetSuggestionSchema>;
+export type BudgetSuggestion = typeof budgetSuggestions.$inferSelect;

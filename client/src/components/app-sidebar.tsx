@@ -9,7 +9,7 @@ import {
   TrendingUp,
   AlertTriangle,
   Target,
-  Download
+  BarChart3
 } from "lucide-react";
 import {
   Sidebar,
@@ -61,6 +61,11 @@ const menuItems = [
     title: "Goals",
     url: "/goals",
     icon: Target,
+  },
+  {
+    title: "Analytics",
+    url: "/analytics",
+    icon: BarChart3,
   },
   {
     title: "AI Assistant",
