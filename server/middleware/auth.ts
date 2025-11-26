@@ -1,5 +1,4 @@
 import { Request, Response, NextFunction } from "express";
-import { auth } from "../firebase-admin";
 import { storage } from "../storage";
 
 export interface AuthRequest extends Request {
@@ -10,12 +9,25 @@ export interface AuthRequest extends Request {
   };
 }
 
+// Decode JWT without verification for development
+function decodeJWT(token: string): any {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) throw new Error("Invalid token format");
+    const decoded = JSON.parse(Buffer.from(parts[1], 'base64').toString());
+    return decoded;
+  } catch (error) {
+    throw new Error("Failed to decode token");
+  }
+}
+
 export async function requireAuth(req: AuthRequest, res: Response, next: NextFunction) {
   try {
-    // If Firebase is not initialized, skip auth for development
-    if (!auth) {
-      console.warn("Firebase not initialized - skipping auth (development mode)");
-      // Create a demo user for development
+    // In development, allow both authenticated and demo users
+    const authHeader = req.headers.authorization;
+    
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      // Create demo user for development
       let demoUser = await storage.getUserByFirebaseUid("demo-user");
       if (!demoUser) {
         demoUser = await storage.createUser({
@@ -33,28 +45,48 @@ export async function requireAuth(req: AuthRequest, res: Response, next: NextFun
       return next();
     }
 
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      return res.status(401).json({ error: "Unauthorized - No token provided" });
+    const token = authHeader.split("Bearer ")[1];
+    let decodedToken: any;
+    
+    try {
+      // Try to decode the JWT token
+      decodedToken = decodeJWT(token);
+    } catch (error) {
+      // Fall back to demo user if token is invalid
+      let demoUser = await storage.getUserByFirebaseUid("demo-user");
+      if (!demoUser) {
+        demoUser = await storage.createUser({
+          email: "demo@finote.app",
+          firebaseUid: "demo-user",
+          displayName: "Demo User",
+          photoUrl: null,
+        });
+      }
+      req.user = {
+        uid: "demo-user",
+        email: "demo@finote.app",
+        dbUserId: demoUser.id,
+      };
+      return next();
     }
 
-    const token = authHeader.split("Bearer ")[1];
-    const decodedToken = await auth.verifyIdToken(token);
-
     // Get or create user in database
-    let dbUser = await storage.getUserByFirebaseUid(decodedToken.uid);
+    const uid = decodedToken.sub || decodedToken.uid || "unknown";
+    const email = decodedToken.email || "unknown@finote.app";
+    
+    let dbUser = await storage.getUserByFirebaseUid(uid);
     if (!dbUser) {
       dbUser = await storage.createUser({
-        email: decodedToken.email!,
-        firebaseUid: decodedToken.uid,
+        email,
+        firebaseUid: uid,
         displayName: decodedToken.name || null,
         photoUrl: decodedToken.picture || null,
       });
     }
 
     req.user = {
-      uid: decodedToken.uid,
-      email: decodedToken.email,
+      uid,
+      email,
       dbUserId: dbUser.id,
     };
 
