@@ -64,6 +64,44 @@ export const chatMessages = pgTable("chat_messages", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const priceTrackers = pgTable("price_trackers", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  productName: text("product_name").notNull(),
+  category: text("category").notNull(),
+  currentPrice: decimal("current_price", { precision: 10, scale: 2 }).notNull(),
+  previousPrice: decimal("previous_price", { precision: 10, scale: 2 }),
+  priceChangePercent: decimal("price_change_percent", { precision: 5, scale: 2 }),
+  trackingStatus: text("tracking_status").notNull().default("active"), // 'active', 'paused', 'completed'
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const regretTrackers = pgTable("regret_trackers", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  transactionId: varchar("transaction_id").references(() => transactions.id, { onDelete: "cascade" }),
+  itemName: text("item_name").notNull(),
+  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
+  category: text("category").notNull(),
+  regretLevel: integer("regret_level").notNull(), // 1-10 scale
+  reason: text("reason"),
+  daysAfterPurchase: integer("days_after_purchase"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const financialGoals = pgTable("financial_goals", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  goalName: text("goal_name").notNull(),
+  targetAmount: decimal("target_amount", { precision: 12, scale: 2 }).notNull(),
+  currentAmount: decimal("current_amount", { precision: 12, scale: 2 }).notNull().default("0"),
+  deadline: timestamp("deadline").notNull(),
+  category: text("category").notNull(),
+  priority: text("priority").notNull().default("medium"), // 'low', 'medium', 'high'
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -95,6 +133,22 @@ export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({
   createdAt: true,
 });
 
+export const insertPriceTrackerSchema = createInsertSchema(priceTrackers).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertRegretTrackerSchema = createInsertSchema(regretTrackers).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertFinancialGoalSchema = createInsertSchema(financialGoals).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -108,3 +162,9 @@ export type InsertBudget = z.infer<typeof insertBudgetSchema>;
 export type Budget = typeof budgets.$inferSelect;
 export type InsertChatMessage = z.infer<typeof insertChatMessageSchema>;
 export type ChatMessage = typeof chatMessages.$inferSelect;
+export type InsertPriceTracker = z.infer<typeof insertPriceTrackerSchema>;
+export type PriceTracker = typeof priceTrackers.$inferSelect;
+export type InsertRegretTracker = z.infer<typeof insertRegretTrackerSchema>;
+export type RegretTracker = typeof regretTrackers.$inferSelect;
+export type InsertFinancialGoal = z.infer<typeof insertFinancialGoalSchema>;
+export type FinancialGoal = typeof financialGoals.$inferSelect;
