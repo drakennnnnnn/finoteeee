@@ -9,7 +9,11 @@ import {
   TrendingUp,
   AlertTriangle,
   Target,
-  BarChart3
+  BarChart3,
+  Zap,
+  Trophy,
+  Compass,
+  Receipt
 } from "lucide-react";
 import {
   Sidebar,
@@ -66,6 +70,26 @@ const menuItems = [
     title: "Analytics",
     url: "/analytics",
     icon: BarChart3,
+  },
+  {
+    title: "Bill Negotiator",
+    url: "/bill-negotiator",
+    icon: Zap,
+  },
+  {
+    title: "Leaderboard",
+    url: "/leaderboard",
+    icon: Trophy,
+  },
+  {
+    title: "Wealth Roadmap",
+    url: "/wealth-roadmap",
+    icon: Compass,
+  },
+  {
+    title: "Receipt Reader",
+    url: "/receipt-reader",
+    icon: Receipt,
   },
   {
     title: "AI Assistant",

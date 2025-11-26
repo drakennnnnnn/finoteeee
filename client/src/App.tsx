@@ -22,6 +22,10 @@ import PriceTracker from "@/pages/PriceTracker";
 import RegretTracker from "@/pages/RegretTracker";
 import Goals from "@/pages/Goals";
 import Analytics from "@/pages/Analytics";
+import BillNegotiator from "@/pages/BillNegotiator";
+import Leaderboard from "@/pages/Leaderboard";
+import WealthRoadmap from "@/pages/WealthRoadmap";
+import ReceiptReader from "@/pages/ReceiptReader";
 
 function AuthRoutes() {
   return (
@@ -44,6 +48,10 @@ function AppRoutes() {
       <Route path="/regret-tracker" component={RegretTracker} />
       <Route path="/goals" component={Goals} />
       <Route path="/analytics" component={Analytics} />
+      <Route path="/bill-negotiator" component={BillNegotiator} />
+      <Route path="/leaderboard" component={Leaderboard} />
+      <Route path="/wealth-roadmap" component={WealthRoadmap} />
+      <Route path="/receipt-reader" component={ReceiptReader} />
       <Route path="/chat" component={Chat} />
       <Route path="/settings" component={Settings} />
       <Route path="/" component={Dashboard} />
