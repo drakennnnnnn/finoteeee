@@ -1,11 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowUpIcon, ArrowDownIcon, DollarSign, TrendingUp, CreditCard, Bell } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ArrowUpIcon, ArrowDownIcon, DollarSign, TrendingUp, CreditCard, Bell, Download } from "lucide-react";
 import { formatCurrency } from "@/lib/utils-finance";
 import type { Transaction, Subscription, Alert } from "@shared/schema";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import { FinancialInsights } from "@/components/FinancialInsights";
 import {
   BarChart,
   Bar,
