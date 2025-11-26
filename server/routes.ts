@@ -438,7 +438,7 @@ export async function registerRoutes(
       const score = await storage.upsertFinancialScore({
         userId: req.user!.dbUserId,
         wealthDnaScore,
-        savingsRate: parseFloat(savingsRate.toFixed(2)),
+        savingsRate: savingsRate.toFixed(2) as any,
         spendingConsistency: Math.round(spendingConsistency),
         budgetAdherence,
         subscriptionHealth: Math.round(subscriptionHealth),
@@ -475,8 +475,8 @@ export async function registerRoutes(
             await storage.createBudgetSuggestion({
               userId: req.user!.dbUserId,
               category,
-              suggestedAmount: parseFloat(suggestedAmount.toFixed(2)),
-              basedOnAverageSpending: parseFloat(avgAmount.toFixed(2)),
+              suggestedAmount: suggestedAmount.toFixed(2) as any,
+              basedOnAverageSpending: avgAmount.toFixed(2) as any,
               reasoning: `Based on your average spending of $${avgAmount.toFixed(2)} in this category, we suggest $${suggestedAmount.toFixed(2)} to help you save 15%.`,
             });
           }
