@@ -5,7 +5,11 @@ import {
   Bell,
   MessageCircle,
   Settings,
-  LogOut
+  LogOut,
+  TrendingUp,
+  AlertTriangle,
+  Target,
+  Download
 } from "lucide-react";
 import {
   Sidebar,
@@ -42,6 +46,21 @@ const menuItems = [
     title: "Alerts",
     url: "/alerts",
     icon: Bell,
+  },
+  {
+    title: "Price Tracker",
+    url: "/price-tracker",
+    icon: TrendingUp,
+  },
+  {
+    title: "Regret Tracker",
+    url: "/regret-tracker",
+    icon: AlertTriangle,
+  },
+  {
+    title: "Goals",
+    url: "/goals",
+    icon: Target,
   },
   {
     title: "AI Assistant",

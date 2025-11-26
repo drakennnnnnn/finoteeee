@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { requireAuth, type AuthRequest } from "./middleware/auth";
-import { insertTransactionSchema, insertSubscriptionSchema } from "@shared/schema";
+import { insertTransactionSchema, insertSubscriptionSchema, insertPriceTrackerSchema, insertRegretTrackerSchema, insertFinancialGoalSchema } from "@shared/schema";
 import { getChatResponse } from "./openai";
 
 export async function registerRoutes(
@@ -235,6 +235,158 @@ export async function registerRoutes(
       });
 
       res.json(aiMessage);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // ===== PRICE TRACKERS =====
+  app.get("/api/price-trackers", async (req: AuthRequest, res) => {
+    try {
+      const trackers = await storage.getPriceTrackers(req.user!.dbUserId);
+      res.json(trackers);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/price-trackers", async (req: AuthRequest, res) => {
+    try {
+      const validatedData = insertPriceTrackerSchema.parse(req.body);
+      const tracker = await storage.createPriceTracker({
+        ...validatedData,
+        userId: req.user!.dbUserId,
+      });
+      res.json(tracker);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+
+  app.patch("/api/price-trackers/:id", async (req: AuthRequest, res) => {
+    try {
+      const tracker = await storage.updatePriceTracker(
+        req.params.id,
+        req.user!.dbUserId,
+        req.body
+      );
+      if (!tracker) {
+        return res.status(404).json({ error: "Price tracker not found" });
+      }
+      res.json(tracker);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+
+  app.delete("/api/price-trackers/:id", async (req: AuthRequest, res) => {
+    try {
+      await storage.deletePriceTracker(req.params.id, req.user!.dbUserId);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // ===== REGRET TRACKERS =====
+  app.get("/api/regret-trackers", async (req: AuthRequest, res) => {
+    try {
+      const trackers = await storage.getRegretTrackers(req.user!.dbUserId);
+      res.json(trackers);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/regret-trackers", async (req: AuthRequest, res) => {
+    try {
+      const validatedData = insertRegretTrackerSchema.parse(req.body);
+      const tracker = await storage.createRegretTracker({
+        ...validatedData,
+        userId: req.user!.dbUserId,
+      });
+      res.json(tracker);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+
+  app.delete("/api/regret-trackers/:id", async (req: AuthRequest, res) => {
+    try {
+      await storage.deleteRegretTracker(req.params.id, req.user!.dbUserId);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // ===== FINANCIAL GOALS =====
+  app.get("/api/goals", async (req: AuthRequest, res) => {
+    try {
+      const goals = await storage.getFinancialGoals(req.user!.dbUserId);
+      res.json(goals);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/goals", async (req: AuthRequest, res) => {
+    try {
+      const validatedData = insertFinancialGoalSchema.parse(req.body);
+      const goal = await storage.createFinancialGoal({
+        ...validatedData,
+        userId: req.user!.dbUserId,
+      });
+      res.json(goal);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+
+  app.patch("/api/goals/:id", async (req: AuthRequest, res) => {
+    try {
+      const goal = await storage.updateFinancialGoal(
+        req.params.id,
+        req.user!.dbUserId,
+        req.body
+      );
+      if (!goal) {
+        return res.status(404).json({ error: "Goal not found" });
+      }
+      res.json(goal);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+
+  app.delete("/api/goals/:id", async (req: AuthRequest, res) => {
+    try {
+      await storage.deleteFinancialGoal(req.params.id, req.user!.dbUserId);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // ===== CSV EXPORT =====
+  app.get("/api/export/transactions", async (req: AuthRequest, res) => {
+    try {
+      const transactions = await storage.getTransactions(req.user!.dbUserId);
+      const csv = [
+        ["Date", "Type", "Category", "Amount", "Description", "Payment Mode"].join(","),
+        ...transactions.map(t => [
+          new Date(t.date).toLocaleDateString(),
+          t.type,
+          t.category,
+          t.amount,
+          t.description || "",
+          t.paymentMode || ""
+        ].map(v => `"${v}"`).join(","))
+      ].join("\n");
+      
+      res.setHeader("Content-Type", "text/csv");
+      res.setHeader("Content-Disposition", "attachment; filename=transactions.csv");
+      res.send(csv);
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
