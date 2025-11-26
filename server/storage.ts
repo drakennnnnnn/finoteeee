@@ -5,6 +5,9 @@ import {
   alerts, 
   budgets, 
   chatMessages,
+  priceTrackers,
+  regretTrackers,
+  financialGoals,
   type User, 
   type InsertUser,
   type Transaction,
@@ -16,7 +19,13 @@ import {
   type Budget,
   type InsertBudget,
   type ChatMessage,
-  type InsertChatMessage
+  type InsertChatMessage,
+  type PriceTracker,
+  type InsertPriceTracker,
+  type RegretTracker,
+  type InsertRegretTracker,
+  type FinancialGoal,
+  type InsertFinancialGoal
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc } from "drizzle-orm";
@@ -54,6 +63,23 @@ export interface IStorage {
   // Chat Messages
   getChatMessages(userId: string): Promise<ChatMessage[]>;
   createChatMessage(message: InsertChatMessage): Promise<ChatMessage>;
+  
+  // Price Trackers
+  getPriceTrackers(userId: string): Promise<PriceTracker[]>;
+  createPriceTracker(tracker: InsertPriceTracker): Promise<PriceTracker>;
+  updatePriceTracker(id: string, userId: string, data: Partial<InsertPriceTracker>): Promise<PriceTracker | undefined>;
+  deletePriceTracker(id: string, userId: string): Promise<void>;
+  
+  // Regret Trackers
+  getRegretTrackers(userId: string): Promise<RegretTracker[]>;
+  createRegretTracker(tracker: InsertRegretTracker): Promise<RegretTracker>;
+  deleteRegretTracker(id: string, userId: string): Promise<void>;
+  
+  // Financial Goals
+  getFinancialGoals(userId: string): Promise<FinancialGoal[]>;
+  createFinancialGoal(goal: InsertFinancialGoal): Promise<FinancialGoal>;
+  updateFinancialGoal(id: string, userId: string, data: Partial<InsertFinancialGoal>): Promise<FinancialGoal | undefined>;
+  deleteFinancialGoal(id: string, userId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -169,6 +195,64 @@ export class DatabaseStorage implements IStorage {
   async createChatMessage(message: InsertChatMessage): Promise<ChatMessage> {
     const [created] = await db.insert(chatMessages).values(message).returning();
     return created;
+  }
+
+  // Price Trackers
+  async getPriceTrackers(userId: string): Promise<PriceTracker[]> {
+    return db.select().from(priceTrackers).where(eq(priceTrackers.userId, userId)).orderBy(desc(priceTrackers.createdAt));
+  }
+
+  async createPriceTracker(tracker: InsertPriceTracker): Promise<PriceTracker> {
+    const [created] = await db.insert(priceTrackers).values(tracker).returning();
+    return created;
+  }
+
+  async updatePriceTracker(id: string, userId: string, data: Partial<InsertPriceTracker>): Promise<PriceTracker | undefined> {
+    const [updated] = await db.update(priceTrackers)
+      .set(data)
+      .where(and(eq(priceTrackers.id, id), eq(priceTrackers.userId, userId)))
+      .returning();
+    return updated || undefined;
+  }
+
+  async deletePriceTracker(id: string, userId: string): Promise<void> {
+    await db.delete(priceTrackers).where(and(eq(priceTrackers.id, id), eq(priceTrackers.userId, userId)));
+  }
+
+  // Regret Trackers
+  async getRegretTrackers(userId: string): Promise<RegretTracker[]> {
+    return db.select().from(regretTrackers).where(eq(regretTrackers.userId, userId)).orderBy(desc(regretTrackers.createdAt));
+  }
+
+  async createRegretTracker(tracker: InsertRegretTracker): Promise<RegretTracker> {
+    const [created] = await db.insert(regretTrackers).values(tracker).returning();
+    return created;
+  }
+
+  async deleteRegretTracker(id: string, userId: string): Promise<void> {
+    await db.delete(regretTrackers).where(and(eq(regretTrackers.id, id), eq(regretTrackers.userId, userId)));
+  }
+
+  // Financial Goals
+  async getFinancialGoals(userId: string): Promise<FinancialGoal[]> {
+    return db.select().from(financialGoals).where(eq(financialGoals.userId, userId)).orderBy(desc(financialGoals.createdAt));
+  }
+
+  async createFinancialGoal(goal: InsertFinancialGoal): Promise<FinancialGoal> {
+    const [created] = await db.insert(financialGoals).values(goal).returning();
+    return created;
+  }
+
+  async updateFinancialGoal(id: string, userId: string, data: Partial<InsertFinancialGoal>): Promise<FinancialGoal | undefined> {
+    const [updated] = await db.update(financialGoals)
+      .set(data)
+      .where(and(eq(financialGoals.id, id), eq(financialGoals.userId, userId)))
+      .returning();
+    return updated || undefined;
+  }
+
+  async deleteFinancialGoal(id: string, userId: string): Promise<void> {
+    await db.delete(financialGoals).where(and(eq(financialGoals.id, id), eq(financialGoals.userId, userId)));
   }
 }
 
