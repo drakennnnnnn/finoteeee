@@ -1,0 +1,47 @@
+You are my senior full-stack engineer. I have a web app called “Finote” deployed on Replit. Some features are broken and there are runtime errors.
+
+Goal:
+	1.	Fix all current errors (build/runtime/console) so the app runs without crashes.
+	2.	Make sure all existing features work as originally intended (login, notes/tasks, stats, etc.).
+	3.	Clean up obviously unused or dead code.
+
+What you should do now:
+	1.	Scan the entire repo and list all errors/warnings you can find (TypeScript/JS errors, ESLint, runtime issues, console errors, failed API calls).
+	2.	Propose a step-by-step plan to fix them (grouped by area: auth, UI, backend, API, database, etc.).
+	3.	Apply the fixes directly to the codebase. When you change anything, show me the diff or explain briefly what you changed and why.
+	4.	After each batch of changes, tell me:
+	•	What to run (npm run dev / build / tests)
+	•	What I should manually test in the browser.
+
+I’m okay with you refactoring code for clarity as long as you don’t break existing UX. Start by analyzing the project structure and package.json, then continue file by file.
+
+Then, when it replies, keep the loop like this:
+	•	“✅ Done, now fix the login bug mentioned in this console error: …”
+	•	“Now check the feature where clicking + doesn’t add a new note and fix that.”
+
+⸻
+
+Step 3: For each broken feature, talk to the AI like a tester
+
+For every thing that’s not working, do this:
+	1.	Describe what you expect vs what actually happens.
+	2.	Paste any error message from console or backend logs.
+	3.	Ask:
+“Find the root cause in the code and fix it. Show me the files you changed.”
+
+Example:
+
+When I click “Add Task”, no new card appears in the list. There is no visible error, but in the browser console I see:
+TypeError: cannot read properties of undefined (reading 'map') in TaskList.tsx:37
+
+Find this bug and fix it in the codebase. Also add a safeguard so the UI doesn’t break if the tasks array is empty.
+
+⸻
+
+Step 4: Use tests / builds to catch hidden issues
+
+Ask the AI:
+	•	“Add basic sanity tests (or at least a npm run lint / npm run test) so I can know if something is broken after changes.”
+	•	“Fix all errors shown when I run npm run build.”
+
+This forces the AI to make the app production-ready instead of just “barely runs”.
