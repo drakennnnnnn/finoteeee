@@ -9,6 +9,79 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+  // Sample data endpoint for testing
+  app.post("/api/sample-data", async (req: AuthRequest, res) => {
+    try {
+      const userId = req.user!.dbUserId;
+      
+      // Clear existing data
+      const existingTransactions = await storage.getTransactions(userId);
+      for (const t of existingTransactions) {
+        await storage.deleteTransaction(t.id, userId);
+      }
+      
+      // Add sample transactions
+      const sampleTransactions = [
+        { date: new Date("2025-11-25"), type: "income" as const, category: "Salary", amount: "5000", description: "Monthly Salary", paymentMode: "Bank Transfer" },
+        { date: new Date("2025-11-24"), type: "expense" as const, category: "Food", amount: "150", description: "Groceries", paymentMode: "Card" },
+        { date: new Date("2025-11-23"), type: "expense" as const, category: "Travel", amount: "200", description: "Gas", paymentMode: "Card" },
+        { date: new Date("2025-11-22"), type: "expense" as const, category: "Shopping", amount: "500", description: "Clothes", paymentMode: "Card" },
+        { date: new Date("2025-11-21"), type: "expense" as const, category: "Bills", amount: "100", description: "Internet", paymentMode: "Bank Transfer" },
+        { date: new Date("2025-11-20"), type: "expense" as const, category: "Health", amount: "250", description: "Doctor Visit", paymentMode: "Card" },
+        { date: new Date("2025-11-19"), type: "expense" as const, category: "Food", amount: "80", description: "Restaurant", paymentMode: "UPI" },
+        { date: new Date("2025-11-18"), type: "income" as const, category: "Freelance", amount: "1000", description: "Project Payment", paymentMode: "Bank Transfer" },
+      ];
+      
+      for (const t of sampleTransactions) {
+        await storage.createTransaction({
+          ...t,
+          userId,
+        });
+      }
+      
+      // Add sample subscriptions
+      const existingSubs = await storage.getSubscriptions(userId);
+      for (const s of existingSubs) {
+        await storage.deleteSubscription(s.id, userId);
+      }
+      
+      const sampleSubs = [
+        { name: "Netflix", amount: "15.99", billingCycle: "monthly", category: "Entertainment", nextPaymentDate: new Date("2025-12-05"), isActive: true },
+        { name: "Spotify", amount: "10.99", billingCycle: "monthly", category: "Entertainment", nextPaymentDate: new Date("2025-12-01"), isActive: true },
+        { name: "Gym", amount: "50", billingCycle: "monthly", category: "Health", nextPaymentDate: new Date("2025-12-10"), isActive: true },
+      ];
+      
+      for (const s of sampleSubs) {
+        await storage.createSubscription({
+          ...s,
+          userId,
+        });
+      }
+      
+      // Add sample goals
+      const existingGoals = await storage.getFinancialGoals(userId);
+      for (const g of existingGoals) {
+        await storage.deleteFinancialGoal(g.id, userId);
+      }
+      
+      const sampleGoals = [
+        { name: "Emergency Fund", targetAmount: "10000", currentAmount: "2500", deadline: new Date("2026-12-31"), description: "Build emergency savings" },
+        { name: "Vacation", targetAmount: "5000", currentAmount: "1000", deadline: new Date("2026-06-30"), description: "Summer vacation fund" },
+      ];
+      
+      for (const g of sampleGoals) {
+        await storage.createFinancialGoal({
+          ...g,
+          userId,
+        });
+      }
+      
+      res.json({ success: true, message: "Sample data created successfully" });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // All routes require authentication
   app.use("/api", requireAuth);
 
@@ -433,23 +506,28 @@ export async function registerRoutes(
       
       // Subscription health (lower is better)
       const monthlySubscriptionCost = subscriptions.filter(s => s.isActive).reduce((sum, s) => sum + parseFloat(s.amount), 0);
-      const subscriptionHealth = Math.max(0, Math.min(100, 100 - (monthlySubscriptionCost / totalIncome * 100)));
+      const subscriptionHealth = totalIncome > 0 ? Math.max(0, Math.min(100, 100 - (monthlySubscriptionCost / totalIncome * 100))) : 50;
       
-      // Calculate Wealth DNA Score
+      // Calculate Wealth DNA Score - ensure all values are valid numbers
+      const validSavingsRate = isNaN(savingsRate) ? 0 : savingsRate;
+      const validSpendingConsistency = isNaN(spendingConsistency) ? 50 : spendingConsistency;
+      const validBudgetAdherence = isNaN(budgetAdherence) ? 50 : budgetAdherence;
+      const validSubscriptionHealth = isNaN(subscriptionHealth) ? 50 : subscriptionHealth;
+      
       const wealthDnaScore = Math.round((
-        savingsRate * 0.4 + 
-        Math.min(spendingConsistency, 100) * 0.3 + 
-        budgetAdherence * 0.15 + 
-        subscriptionHealth * 0.15
+        validSavingsRate * 0.4 + 
+        Math.min(validSpendingConsistency, 100) * 0.3 + 
+        validBudgetAdherence * 0.15 + 
+        validSubscriptionHealth * 0.15
       ));
       
       const score = await storage.upsertFinancialScore({
         userId: req.user!.dbUserId,
-        wealthDnaScore,
-        savingsRate: savingsRate.toFixed(2) as any,
-        spendingConsistency: Math.round(spendingConsistency),
-        budgetAdherence,
-        subscriptionHealth: Math.round(subscriptionHealth),
+        wealthDnaScore: isNaN(wealthDnaScore) ? 50 : wealthDnaScore,
+        savingsRate: parseFloat(validSavingsRate.toFixed(2)),
+        spendingConsistency: Math.round(validSpendingConsistency),
+        budgetAdherence: Math.round(validBudgetAdherence),
+        subscriptionHealth: Math.round(validSubscriptionHealth),
       });
       
       res.json(score);
