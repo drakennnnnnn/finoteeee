@@ -65,8 +65,8 @@ export async function registerRoutes(
       }
       
       const sampleGoals = [
-        { name: "Emergency Fund", targetAmount: "10000", currentAmount: "2500", deadline: new Date("2026-12-31"), description: "Build emergency savings" },
-        { name: "Vacation", targetAmount: "5000", currentAmount: "1000", deadline: new Date("2026-06-30"), description: "Summer vacation fund" },
+        { goalName: "Emergency Fund", targetAmount: "10000", currentAmount: "2500", deadline: new Date("2026-12-31"), category: "Savings", priority: "high" },
+        { goalName: "Vacation", targetAmount: "5000", currentAmount: "1000", deadline: new Date("2026-06-30"), category: "Travel", priority: "medium" },
       ];
       
       for (const g of sampleGoals) {
@@ -524,7 +524,7 @@ export async function registerRoutes(
       const score = await storage.upsertFinancialScore({
         userId: req.user!.dbUserId,
         wealthDnaScore: isNaN(wealthDnaScore) ? 50 : wealthDnaScore,
-        savingsRate: parseFloat(validSavingsRate.toFixed(2)),
+        savingsRate: validSavingsRate.toFixed(2) as any,
         spendingConsistency: Math.round(validSpendingConsistency),
         budgetAdherence: Math.round(validBudgetAdherence),
         subscriptionHealth: Math.round(validSubscriptionHealth),
