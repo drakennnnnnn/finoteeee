@@ -26,7 +26,7 @@ export async function registerRoutes(
     try {
       const validatedData = insertTransactionSchema.parse(req.body);
       const transaction = await storage.createTransaction({
-        ...validatedData,
+        ...(validatedData as any),
         userId: req.user!.dbUserId,
       });
       
