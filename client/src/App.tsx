@@ -39,6 +39,9 @@ import GoalSolver from "@/pages/GoalSolver";
 import AutonomousAgent from "@/pages/AutonomousAgent";
 import SpendingInterceptor from "@/pages/SpendingInterceptor";
 import MultiplayerFinance from "@/pages/MultiplayerFinance";
+import AutoPilot from "@/pages/AutoPilot";
+import SocialComparison from "@/pages/SocialComparison";
+import WealthDNAScore from "@/pages/WealthDNAScore";
 
 function AuthRoutes() {
   return (
@@ -78,6 +81,9 @@ function AppRoutes() {
       <Route path="/autonomous-agent" component={AutonomousAgent} />
       <Route path="/spending-interceptor" component={SpendingInterceptor} />
       <Route path="/multiplayer-finance" component={MultiplayerFinance} />
+      <Route path="/autopilot" component={AutoPilot} />
+      <Route path="/social-comparison" component={SocialComparison} />
+      <Route path="/wealth-dna" component={WealthDNAScore} />
       <Route path="/chat" component={Chat} />
       <Route path="/settings" component={Settings} />
       <Route path="/" component={Dashboard} />

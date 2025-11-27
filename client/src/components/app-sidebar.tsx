@@ -26,7 +26,10 @@ import {
   Calculator,
   Cpu,
   MapPin,
-  Handshake
+  Handshake,
+  Wand2,
+  BarChart2,
+  Dna
 } from "lucide-react";
 import {
   Sidebar,
@@ -168,6 +171,21 @@ const menuItems = [
     title: "Multiplayer Finance",
     url: "/multiplayer-finance",
     icon: Handshake,
+  },
+  {
+    title: "Auto-Pilot",
+    url: "/autopilot",
+    icon: Wand2,
+  },
+  {
+    title: "Social Comparison",
+    url: "/social-comparison",
+    icon: BarChart2,
+  },
+  {
+    title: "Wealth DNA Score™",
+    url: "/wealth-dna",
+    icon: Dna,
   },
   {
     title: "AI Assistant",

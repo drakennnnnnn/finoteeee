@@ -3,8 +3,9 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Send, Loader2, Bot, User } from "lucide-react";
-import type { ChatMessage } from "@shared/schema";
+import { Badge } from "@/components/ui/badge";
+import { Send, Loader2, Bot, User, Sparkles } from "lucide-react";
+import type { ChatMessage, Transaction } from "@shared/schema";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { formatCurrency } from "@/lib/utils-finance";
 
@@ -16,7 +17,7 @@ export default function Chat() {
     queryKey: ["/api/chat/messages"],
   });
 
-  const { data: transactions = [] } = useQuery({
+  const { data: transactions = [] } = useQuery<Transaction[]>({
     queryKey: ["/api/transactions"],
   });
 
@@ -31,7 +32,7 @@ export default function Chat() {
   });
 
   // Enhanced AI Reasoning - Process user intent with financial context
-  const processUserIntent = (userMessage: string) => {
+  const processUserIntent = (userMessage: string): string => {
     const lower = userMessage.toLowerCase();
     
     // Parse natural language commands
@@ -55,12 +56,12 @@ export default function Chat() {
 
   // Real-time Financial Reasoning
   const getFinancialContext = () => {
-    const income = transactions
-      .filter(t => t.type === "income")
-      .reduce((sum, t) => sum + parseFloat(t.amount), 0);
-    const expenses = transactions
-      .filter(t => t.type === "expense")
-      .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+    const income = (transactions as Transaction[])
+      .filter((t: Transaction) => t.type === "income")
+      .reduce((sum: number, t: Transaction) => sum + parseFloat(t.amount), 0);
+    const expenses = (transactions as Transaction[])
+      .filter((t: Transaction) => t.type === "expense")
+      .reduce((sum: number, t: Transaction) => sum + parseFloat(t.amount), 0);
     
     return { income, expenses, balance: income - expenses };
   };
