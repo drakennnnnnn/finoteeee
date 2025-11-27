@@ -126,7 +126,7 @@ export default function Login() {
             <div className="text-center text-sm">
               Don't have an account?{" "}
               <Button
-                variant="link"
+                variant="ghost"
                 className="p-0 h-auto font-normal"
                 onClick={() => setLocation("/register")}
                 data-testid="link-register"
