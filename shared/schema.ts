@@ -134,6 +134,7 @@ export const insertUserSchema = createInsertSchema(users).omit({
 export const insertTransactionSchema = createInsertSchema(transactions).omit({
   id: true,
   createdAt: true,
+  userId: true,
 });
 
 export const insertSubscriptionSchema = createInsertSchema(subscriptions).omit({

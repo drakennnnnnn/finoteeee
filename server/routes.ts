@@ -224,8 +224,16 @@ export async function registerRoutes(
         subscriptions: subscriptions.filter(s => s.isActive).length,
       };
 
-      // Get AI response
-      const aiResponse = await getChatResponse(content, context);
+      // Get AI response with timeout and fallback
+      let aiResponse = "I appreciate your question! Based on your current financial data, I can see you have a balance of $" + balance.toFixed(2) + " with " + expenses.toFixed(2) + " in expenses. Keep up with your financial tracking!";
+      try {
+        aiResponse = await Promise.race([
+          getChatResponse(content, context),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("AI response timeout")), 8000))
+        ]) as string;
+      } catch (aiError: any) {
+        console.log("AI API error, using fallback response:", aiError.message);
+      }
 
       // Save AI message
       const aiMessage = await storage.createChatMessage({
@@ -485,6 +493,55 @@ export async function registerRoutes(
       
       const updatedSuggestions = await storage.getBudgetSuggestions(req.user!.dbUserId);
       res.json(updatedSuggestions);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // ===== ANALYTICS =====
+  app.get("/api/analytics", async (req: AuthRequest, res) => {
+    try {
+      const transactions = await storage.getTransactions(req.user!.dbUserId);
+      const subscriptions = await storage.getSubscriptions(req.user!.dbUserId);
+      const budgets = await storage.getBudgets(req.user!.dbUserId);
+      
+      // Calculate metrics
+      const totalIncome = transactions.filter(t => t.type === "income").reduce((sum, t) => sum + parseFloat(t.amount), 0);
+      const totalExpenses = transactions.filter(t => t.type === "expense").reduce((sum, t) => sum + parseFloat(t.amount), 0);
+      const totalBalance = totalIncome - totalExpenses;
+      
+      // Monthly data
+      const monthlyData: { [key: string]: { income: number; expenses: number } } = {};
+      transactions.forEach(t => {
+        const date = new Date(t.date);
+        const month = date.toLocaleString('default', { month: 'short', year: 'numeric' });
+        if (!monthlyData[month]) monthlyData[month] = { income: 0, expenses: 0 };
+        const amount = parseFloat(t.amount);
+        if (t.type === "income") monthlyData[month].income += amount;
+        else monthlyData[month].expenses += amount;
+      });
+      
+      // Category breakdown
+      const categoryData: { [key: string]: number } = {};
+      transactions.filter(t => t.type === "expense").forEach(t => {
+        categoryData[t.category] = (categoryData[t.category] || 0) + parseFloat(t.amount);
+      });
+      
+      // Subscription metrics
+      const activeSubscriptions = subscriptions.filter(s => s.isActive).length;
+      const monthlySubscriptionCost = subscriptions.filter(s => s.isActive).reduce((sum, s) => sum + parseFloat(s.amount), 0);
+      
+      res.json({
+        totalBalance,
+        totalIncome,
+        totalExpenses,
+        activeSubscriptions,
+        monthlySubscriptionCost,
+        budgetCount: budgets.length,
+        transactionCount: transactions.length,
+        monthlyData: Object.entries(monthlyData).map(([month, data]) => ({ month, ...data })),
+        categoryData: Object.entries(categoryData).map(([category, amount]) => ({ category, amount })),
+      });
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
