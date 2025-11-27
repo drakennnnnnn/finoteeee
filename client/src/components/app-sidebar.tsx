@@ -19,7 +19,14 @@ import {
   Flame,
   BookOpen,
   Brain,
-  Heart
+  Heart,
+  Users,
+  Clock,
+  AlertOctagon,
+  Calculator,
+  Cpu,
+  MapPin,
+  Handshake
 } from "lucide-react";
 import {
   Sidebar,
@@ -126,6 +133,41 @@ const menuItems = [
     title: "Emotional Spending",
     url: "/emotional-spending",
     icon: Heart,
+  },
+  {
+    title: "Peer Comparison",
+    url: "/peer-comparison",
+    icon: Users,
+  },
+  {
+    title: "Time Value Tracker",
+    url: "/time-value",
+    icon: Clock,
+  },
+  {
+    title: "Addiction Detector",
+    url: "/addiction-detector",
+    icon: AlertOctagon,
+  },
+  {
+    title: "Goal Solver",
+    url: "/goal-solver",
+    icon: Calculator,
+  },
+  {
+    title: "Autonomous Agent",
+    url: "/autonomous-agent",
+    icon: Cpu,
+  },
+  {
+    title: "Spending Interceptor",
+    url: "/spending-interceptor",
+    icon: MapPin,
+  },
+  {
+    title: "Multiplayer Finance",
+    url: "/multiplayer-finance",
+    icon: Handshake,
   },
   {
     title: "AI Assistant",

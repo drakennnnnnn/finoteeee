@@ -32,6 +32,13 @@ import HabitCorrection from "@/pages/HabitCorrection";
 import FinancialStoryTeller from "@/pages/FinancialStoryTeller";
 import FinancialTwin from "@/pages/FinancialTwin";
 import EmotionalSpending from "@/pages/EmotionalSpending";
+import PeerComparison from "@/pages/PeerComparison";
+import TimeValueTracker from "@/pages/TimeValueTracker";
+import AddictionDetector from "@/pages/AddictionDetector";
+import GoalSolver from "@/pages/GoalSolver";
+import AutonomousAgent from "@/pages/AutonomousAgent";
+import SpendingInterceptor from "@/pages/SpendingInterceptor";
+import MultiplayerFinance from "@/pages/MultiplayerFinance";
 
 function AuthRoutes() {
   return (
@@ -64,6 +71,13 @@ function AppRoutes() {
       <Route path="/storyteller" component={FinancialStoryTeller} />
       <Route path="/financial-twin" component={FinancialTwin} />
       <Route path="/emotional-spending" component={EmotionalSpending} />
+      <Route path="/peer-comparison" component={PeerComparison} />
+      <Route path="/time-value" component={TimeValueTracker} />
+      <Route path="/addiction-detector" component={AddictionDetector} />
+      <Route path="/goal-solver" component={GoalSolver} />
+      <Route path="/autonomous-agent" component={AutonomousAgent} />
+      <Route path="/spending-interceptor" component={SpendingInterceptor} />
+      <Route path="/multiplayer-finance" component={MultiplayerFinance} />
       <Route path="/chat" component={Chat} />
       <Route path="/settings" component={Settings} />
       <Route path="/" component={Dashboard} />
