@@ -2,6 +2,7 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
+import { validateServerEnv } from "./config";
 
 const app = express();
 const httpServer = createServer(app);
@@ -60,6 +61,13 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  // Validate important environment variables and warn with a clear message.
+  try {
+    validateServerEnv();
+  } catch (err: any) {
+    console.warn("Environment validation warning:", err.message);
+    // Do not exit — allow application to run without AI features in development.
+  }
   await registerRoutes(httpServer, app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {

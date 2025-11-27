@@ -3,68 +3,48 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Send, Loader2, Bot, User, Sparkles } from "lucide-react";
-import type { ChatMessage, Transaction } from "@shared/schema";
+import { Send, Loader2, Bot, User } from "lucide-react";
+import type { ChatMessage } from "@shared/schema";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { formatCurrency } from "@/lib/utils-finance";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Chat() {
   const [message, setMessage] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const { data: messages, isLoading } = useQuery<ChatMessage[]>({
+  const { data: messages, isLoading, isError, error } = useQuery<ChatMessage[]>({
     queryKey: ["/api/chat/messages"],
   });
+  const { toast } = useToast();
 
-  const { data: transactions = [] } = useQuery<Transaction[]>({
-    queryKey: ["/api/transactions"],
-  });
+  // Show query errors to the user
+  useEffect(() => {
+    if (isError) {
+      const msg = (error as any)?.message || "Failed to load chat messages";
+      toast({ title: "Chat load error", description: msg });
+    }
+  }, [isError, error, toast]);
 
   const sendMutation = useMutation({
     mutationFn: async (content: string) => {
-      return apiRequest("POST", "/api/chat/send", { content });
+      const res = await apiRequest("POST", "/api/chat/send", { content });
+      // Expect JSON response for the created assistant message
+      try {
+        return await res.json();
+      } catch {
+        return null;
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/chat/messages"] });
       setMessage("");
     },
+    onError: (err: any) => {
+      const message = err?.message || "Failed to send message";
+      toast({ title: "Chat error", description: message });
+    },
   });
-
-  // Enhanced AI Reasoning - Process user intent with financial context
-  const processUserIntent = (userMessage: string): string => {
-    const lower = userMessage.toLowerCase();
-    
-    // Parse natural language commands
-    if (lower.includes("save") && lower.includes("rupee")) {
-      return "goal_creation";
-    }
-    if (lower.includes("can i afford") || lower.includes("should i buy")) {
-      return "affordability_check";
-    }
-    if (lower.includes("when will") && lower.includes("money")) {
-      return "runout_prediction";
-    }
-    if (lower.includes("how much") && lower.includes("spend")) {
-      return "spending_analysis";
-    }
-    if (lower.includes("track") || lower.includes("monitor")) {
-      return "tracking_setup";
-    }
-    return "general_query";
-  };
-
-  // Real-time Financial Reasoning
-  const getFinancialContext = () => {
-    const income = (transactions as Transaction[])
-      .filter((t: Transaction) => t.type === "income")
-      .reduce((sum: number, t: Transaction) => sum + parseFloat(t.amount), 0);
-    const expenses = (transactions as Transaction[])
-      .filter((t: Transaction) => t.type === "expense")
-      .reduce((sum: number, t: Transaction) => sum + parseFloat(t.amount), 0);
-    
-    return { income, expenses, balance: income - expenses };
-  };
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -73,27 +53,15 @@ export default function Chat() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!message.trim()) return;
-    
-    // Enhance message with financial context for AI reasoning
-    const intent = processUserIntent(message);
-    const context = getFinancialContext();
-    
-    const enhancedMessage = `[Intent: ${intent}][Context: Balance ₹${context.balance.toFixed(0)}, Income ₹${context.income.toFixed(0)}, Expenses ₹${context.expenses.toFixed(0)}] ${message}`;
-    
-    sendMutation.mutate(enhancedMessage);
+    sendMutation.mutate(message);
   };
 
   const suggestedQuestions = [
-    "How much did I spend this month? 📊",
-    "What's my biggest expense category? 📈",
-    "Can I afford to buy something for ₹5,000? 💳",
-    "When will I run out of money at this spending pace? ⚠️",
-    "Create a goal to save ₹1,00,000 by December 🎯",
-    "Track my food spending weekly 🍕",
-    "Show me my income vs expenses trend 📉",
-    "What subscriptions are draining my money? 📲",
-    "Am I spending too much on shopping? 🛒",
-    "Suggest budget adjustments for next month 💡",
+    "How much did I spend this month?",
+    "What's my biggest expense category?",
+    "Can I afford to buy something for $500?",
+    "Show me my income vs expenses",
+    "What subscriptions do I have?",
   ];
 
   return (

@@ -27,9 +27,10 @@ export async function requireAuth(req: AuthRequest, res: Response, next: NextFun
     const authHeader = req.headers.authorization;
     
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      // Create demo user for development
-      let demoUser = await storage.getUserByFirebaseUid("demo-user");
+      // Use seeded demo user for development
+      let demoUser = await storage.getUserByFirebaseUid("seed-demo-user");
       if (!demoUser) {
+        // Fallback to creating a new demo user if seed user doesn't exist
         demoUser = await storage.createUser({
           email: "demo@finote.app",
           firebaseUid: "demo-user",
@@ -38,8 +39,8 @@ export async function requireAuth(req: AuthRequest, res: Response, next: NextFun
         });
       }
       req.user = {
-        uid: "demo-user",
-        email: "demo@finote.app",
+        uid: demoUser.firebaseUid,
+        email: demoUser.email,
         dbUserId: demoUser.id,
       };
       return next();
@@ -52,9 +53,10 @@ export async function requireAuth(req: AuthRequest, res: Response, next: NextFun
       // Try to decode the JWT token
       decodedToken = decodeJWT(token);
     } catch (error) {
-      // Fall back to demo user if token is invalid
-      let demoUser = await storage.getUserByFirebaseUid("demo-user");
+      // Fall back to seeded demo user if token is invalid
+      let demoUser = await storage.getUserByFirebaseUid("seed-demo-user");
       if (!demoUser) {
+        // Fallback to creating a new demo user if seed user doesn't exist
         demoUser = await storage.createUser({
           email: "demo@finote.app",
           firebaseUid: "demo-user",
@@ -63,8 +65,8 @@ export async function requireAuth(req: AuthRequest, res: Response, next: NextFun
         });
       }
       req.user = {
-        uid: "demo-user",
-        email: "demo@finote.app",
+        uid: demoUser.firebaseUid,
+        email: demoUser.email,
         dbUserId: demoUser.id,
       };
       return next();

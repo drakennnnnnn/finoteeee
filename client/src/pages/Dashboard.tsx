@@ -1,13 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
-import { ArrowUpIcon, ArrowDownIcon, DollarSign, TrendingUp, CreditCard, Bell, Download } from "lucide-react";
+import { ArrowUpIcon, ArrowDownIcon, DollarSign, TrendingUp, CreditCard, Bell } from "lucide-react";
 import { formatCurrency } from "@/lib/utils-finance";
 import type { Transaction, Subscription, Alert } from "@shared/schema";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { FinancialInsights } from "@/components/FinancialInsights";
 import {
   BarChart,
   Bar,
@@ -112,51 +110,12 @@ export default function Dashboard() {
     );
   }
 
-  // Weekly summary
-  const thisWeekStart = new Date();
-  thisWeekStart.setDate(thisWeekStart.getDate() - thisWeekStart.getDay());
-  const thisWeekExpenses = transactions?.filter(t => {
-    const tDate = new Date(t.date);
-    return t.type === "expense" && tDate >= thisWeekStart;
-  }).reduce((sum, t) => sum + parseFloat(t.amount), 0) || 0;
-
-  const lastWeekStart = new Date(thisWeekStart);
-  lastWeekStart.setDate(lastWeekStart.getDate() - 7);
-  const lastWeekStart2 = new Date(lastWeekStart);
-  lastWeekStart2.setDate(lastWeekStart2.getDate() - 1);
-  const lastWeekExpenses = transactions?.filter(t => {
-    const tDate = new Date(t.date);
-    return t.type === "expense" && tDate >= lastWeekStart && tDate < thisWeekStart;
-  }).reduce((sum, t) => sum + parseFloat(t.amount), 0) || 0;
-
-  const weeklyTrend = lastWeekExpenses > 0 ? ((thisWeekExpenses - lastWeekExpenses) / lastWeekExpenses * 100) : 0;
-
   return (
     <div className="p-6 space-y-6">
       <div>
         <h1 className="text-3xl font-bold tracking-tight" data-testid="text-page-title">Dashboard</h1>
         <p className="text-muted-foreground">Welcome back! Here's your financial overview.</p>
       </div>
-
-      {/* Weekly Summary Alert */}
-      {thisWeekExpenses > 0 && (
-        <Card className={weeklyTrend > 10 ? "border-yellow-200 dark:border-yellow-800" : "border-green-200 dark:border-green-800"}>
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">This Week's Spending</p>
-                <p className="text-2xl font-bold">${thisWeekExpenses.toFixed(2)}</p>
-                <p className={`text-xs mt-1 ${weeklyTrend > 10 ? "text-yellow-600 dark:text-yellow-400" : "text-green-600 dark:text-green-400"}`}>
-                  {weeklyTrend > 0 ? "↑" : "↓"} {Math.abs(weeklyTrend).toFixed(1)}% vs last week
-                </p>
-              </div>
-              <div className="text-right text-xs text-muted-foreground">
-                <p>Last week: ${lastWeekExpenses.toFixed(2)}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
 
       {/* Metric Cards */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">

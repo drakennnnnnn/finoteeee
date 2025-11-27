@@ -70,8 +70,8 @@ export default function Subscriptions() {
     return sum + amount;
   }, 0);
 
-  const getDaysUntilRenewal = (date: string) => {
-    const renewal = new Date(date);
+  const getDaysUntilRenewal = (date: string | Date) => {
+    const renewal = date instanceof Date ? date : new Date(date);
     const today = new Date();
     const diff = Math.ceil((renewal.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
     return diff;

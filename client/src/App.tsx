@@ -18,30 +18,6 @@ import Subscriptions from "@/pages/Subscriptions";
 import Alerts from "@/pages/Alerts";
 import Chat from "@/pages/Chat";
 import Settings from "@/pages/Settings";
-import PriceTracker from "@/pages/PriceTracker";
-import RegretTracker from "@/pages/RegretTracker";
-import Goals from "@/pages/Goals";
-import Analytics from "@/pages/Analytics";
-import BillNegotiator from "@/pages/BillNegotiator";
-import Leaderboard from "@/pages/Leaderboard";
-import WealthRoadmap from "@/pages/WealthRoadmap";
-import ReceiptReader from "@/pages/ReceiptReader";
-import FraudDetector from "@/pages/FraudDetector";
-import PersonalityProfile from "@/pages/PersonalityProfile";
-import HabitCorrection from "@/pages/HabitCorrection";
-import FinancialStoryTeller from "@/pages/FinancialStoryTeller";
-import FinancialTwin from "@/pages/FinancialTwin";
-import EmotionalSpending from "@/pages/EmotionalSpending";
-import PeerComparison from "@/pages/PeerComparison";
-import TimeValueTracker from "@/pages/TimeValueTracker";
-import AddictionDetector from "@/pages/AddictionDetector";
-import GoalSolver from "@/pages/GoalSolver";
-import AutonomousAgent from "@/pages/AutonomousAgent";
-import SpendingInterceptor from "@/pages/SpendingInterceptor";
-import MultiplayerFinance from "@/pages/MultiplayerFinance";
-import AutoPilot from "@/pages/AutoPilot";
-import SocialComparison from "@/pages/SocialComparison";
-import WealthDNAScore from "@/pages/WealthDNAScore";
 
 function AuthRoutes() {
   return (
@@ -60,30 +36,6 @@ function AppRoutes() {
       <Route path="/transactions" component={Transactions} />
       <Route path="/subscriptions" component={Subscriptions} />
       <Route path="/alerts" component={Alerts} />
-      <Route path="/price-tracker" component={PriceTracker} />
-      <Route path="/regret-tracker" component={RegretTracker} />
-      <Route path="/goals" component={Goals} />
-      <Route path="/analytics" component={Analytics} />
-      <Route path="/bill-negotiator" component={BillNegotiator} />
-      <Route path="/leaderboard" component={Leaderboard} />
-      <Route path="/wealth-roadmap" component={WealthRoadmap} />
-      <Route path="/receipt-reader" component={ReceiptReader} />
-      <Route path="/fraud-detector" component={FraudDetector} />
-      <Route path="/personality" component={PersonalityProfile} />
-      <Route path="/habits" component={HabitCorrection} />
-      <Route path="/storyteller" component={FinancialStoryTeller} />
-      <Route path="/financial-twin" component={FinancialTwin} />
-      <Route path="/emotional-spending" component={EmotionalSpending} />
-      <Route path="/peer-comparison" component={PeerComparison} />
-      <Route path="/time-value" component={TimeValueTracker} />
-      <Route path="/addiction-detector" component={AddictionDetector} />
-      <Route path="/goal-solver" component={GoalSolver} />
-      <Route path="/autonomous-agent" component={AutonomousAgent} />
-      <Route path="/spending-interceptor" component={SpendingInterceptor} />
-      <Route path="/multiplayer-finance" component={MultiplayerFinance} />
-      <Route path="/autopilot" component={AutoPilot} />
-      <Route path="/social-comparison" component={SocialComparison} />
-      <Route path="/wealth-dna" component={WealthDNAScore} />
       <Route path="/chat" component={Chat} />
       <Route path="/settings" component={Settings} />
       <Route path="/" component={Dashboard} />
