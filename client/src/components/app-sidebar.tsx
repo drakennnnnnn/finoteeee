@@ -13,7 +13,13 @@ import {
   Zap,
   Trophy,
   Compass,
-  Receipt
+  Receipt,
+  Shield,
+  User,
+  Flame,
+  BookOpen,
+  Brain,
+  Heart
 } from "lucide-react";
 import {
   Sidebar,
@@ -90,6 +96,36 @@ const menuItems = [
     title: "Receipt Reader",
     url: "/receipt-reader",
     icon: Receipt,
+  },
+  {
+    title: "Fraud Detector",
+    url: "/fraud-detector",
+    icon: Shield,
+  },
+  {
+    title: "Personality Profile",
+    url: "/personality",
+    icon: User,
+  },
+  {
+    title: "Habit Correction",
+    url: "/habits",
+    icon: Flame,
+  },
+  {
+    title: "Financial Stories",
+    url: "/storyteller",
+    icon: BookOpen,
+  },
+  {
+    title: "Financial Twin",
+    url: "/financial-twin",
+    icon: Brain,
+  },
+  {
+    title: "Emotional Spending",
+    url: "/emotional-spending",
+    icon: Heart,
   },
   {
     title: "AI Assistant",

@@ -26,6 +26,12 @@ import BillNegotiator from "@/pages/BillNegotiator";
 import Leaderboard from "@/pages/Leaderboard";
 import WealthRoadmap from "@/pages/WealthRoadmap";
 import ReceiptReader from "@/pages/ReceiptReader";
+import FraudDetector from "@/pages/FraudDetector";
+import PersonalityProfile from "@/pages/PersonalityProfile";
+import HabitCorrection from "@/pages/HabitCorrection";
+import FinancialStoryTeller from "@/pages/FinancialStoryTeller";
+import FinancialTwin from "@/pages/FinancialTwin";
+import EmotionalSpending from "@/pages/EmotionalSpending";
 
 function AuthRoutes() {
   return (
@@ -52,6 +58,12 @@ function AppRoutes() {
       <Route path="/leaderboard" component={Leaderboard} />
       <Route path="/wealth-roadmap" component={WealthRoadmap} />
       <Route path="/receipt-reader" component={ReceiptReader} />
+      <Route path="/fraud-detector" component={FraudDetector} />
+      <Route path="/personality" component={PersonalityProfile} />
+      <Route path="/habits" component={HabitCorrection} />
+      <Route path="/storyteller" component={FinancialStoryTeller} />
+      <Route path="/financial-twin" component={FinancialTwin} />
+      <Route path="/emotional-spending" component={EmotionalSpending} />
       <Route path="/chat" component={Chat} />
       <Route path="/settings" component={Settings} />
       <Route path="/" component={Dashboard} />
