@@ -9,7 +9,11 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // Sample data endpoint for testing
+
+  // All routes require authentication
+  app.use("/api", requireAuth);
+
+  // Sample data endpoint for testing - AFTER auth middleware
   app.post("/api/sample-data", async (req: AuthRequest, res) => {
     try {
       const userId = req.user!.dbUserId;
@@ -36,7 +40,7 @@ export async function registerRoutes(
         await storage.createTransaction({
           ...t,
           userId,
-        });
+        } as any);
       }
       
       // Add sample subscriptions
@@ -46,16 +50,13 @@ export async function registerRoutes(
       }
       
       const sampleSubs = [
-        { name: "Netflix", amount: "15.99", billingCycle: "monthly", category: "Entertainment", nextPaymentDate: new Date("2025-12-05"), isActive: true },
-        { name: "Spotify", amount: "10.99", billingCycle: "monthly", category: "Entertainment", nextPaymentDate: new Date("2025-12-01"), isActive: true },
-        { name: "Gym", amount: "50", billingCycle: "monthly", category: "Health", nextPaymentDate: new Date("2025-12-10"), isActive: true },
+        { name: "Netflix", amount: "15.99", billingCycle: "monthly", category: "Entertainment", nextPaymentDate: new Date("2025-12-05"), isActive: true, userId },
+        { name: "Spotify", amount: "10.99", billingCycle: "monthly", category: "Entertainment", nextPaymentDate: new Date("2025-12-01"), isActive: true, userId },
+        { name: "Gym", amount: "50", billingCycle: "monthly", category: "Health", nextPaymentDate: new Date("2025-12-10"), isActive: true, userId },
       ];
       
       for (const s of sampleSubs) {
-        await storage.createSubscription({
-          ...s,
-          userId,
-        });
+        await storage.createSubscription(s as any);
       }
       
       // Add sample goals
@@ -65,15 +66,12 @@ export async function registerRoutes(
       }
       
       const sampleGoals = [
-        { goalName: "Emergency Fund", targetAmount: "10000", currentAmount: "2500", deadline: new Date("2026-12-31"), category: "Savings", priority: "high" },
-        { goalName: "Vacation", targetAmount: "5000", currentAmount: "1000", deadline: new Date("2026-06-30"), category: "Travel", priority: "medium" },
+        { goalName: "Emergency Fund", targetAmount: "10000", currentAmount: "2500", deadline: new Date("2026-12-31"), category: "Savings", priority: "high", userId },
+        { goalName: "Vacation", targetAmount: "5000", currentAmount: "1000", deadline: new Date("2026-06-30"), category: "Travel", priority: "medium", userId },
       ];
       
       for (const g of sampleGoals) {
-        await storage.createFinancialGoal({
-          ...g,
-          userId,
-        });
+        await storage.createFinancialGoal(g as any);
       }
       
       res.json({ success: true, message: "Sample data created successfully" });
@@ -81,9 +79,6 @@ export async function registerRoutes(
       res.status(500).json({ error: error.message });
     }
   });
-
-  // All routes require authentication
-  app.use("/api", requireAuth);
 
   // ===== TRANSACTIONS =====
   app.get("/api/transactions", async (req: AuthRequest, res) => {
