@@ -134,7 +134,6 @@ export const insertUserSchema = createInsertSchema(users).omit({
 export const insertTransactionSchema = createInsertSchema(transactions).omit({
   id: true,
   createdAt: true,
-  userId: true,
 }).extend({
   date: z.union([z.date(), z.string().pipe(z.coerce.date())]),
 });

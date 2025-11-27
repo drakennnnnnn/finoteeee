@@ -40,7 +40,7 @@ export async function registerRoutes(
         await storage.createTransaction({
           ...t,
           userId,
-        } as any);
+        });
       }
       
       // Add sample subscriptions
@@ -56,7 +56,7 @@ export async function registerRoutes(
       ];
       
       for (const s of sampleSubs) {
-        await storage.createSubscription(s as any);
+        await storage.createSubscription(s);
       }
       
       // Add sample goals
@@ -71,7 +71,7 @@ export async function registerRoutes(
       ];
       
       for (const g of sampleGoals) {
-        await storage.createFinancialGoal(g as any);
+        await storage.createFinancialGoal(g);
       }
       
       res.json({ success: true, message: "Sample data created successfully" });
